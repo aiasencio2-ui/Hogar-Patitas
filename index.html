@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hogar Patitas Guayaquil | Adopción Responsable</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS para el Mapa Interactivo -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            orange: '#F49A2E',
+                            darkOrange: '#d88118',
+                            darkBg: '#0b0f19',
+                            cardBg: '#131b2e',
+                            cardBorder: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, rgba(11, 15, 25, 0.82) 0%, rgba(11, 15, 25, 0.90) 100%), 
+                        url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1920&auto=format&fit=crop') center center / cover no-repeat fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-image 0.4s ease-in-out;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(244, 154, 46, 0.5);
+            box-shadow: 0 16px 35px -10px rgba(244, 154, 46, 0.25);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Estilos personalizados para popups de Leaflet en modo oscuro */
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(244, 154, 46, 0.4);
+            border-radius: 12px;
+        }
+        .leaflet-popup-content {
+            margin: 12px 16px !important;
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F49A2E;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- CABECERA PRINCIPAL -->
+    <header class="sticky top-0 z-40 bg-[#0b0f19]/85 backdrop-blur-md border-b border-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- LOGO DE LA PLATAFORMA -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchSection('inicio')">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-400 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-orange-500/20">
+                        <i class="fa-solid font-bold fa-paw"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-white block leading-none">PATITAS <span class="text-brand-orange">HOGAR</span></span>
+                        <span class="text-[10px] text-gray-400 font-medium tracking-widest uppercase">Guayaquil • Adopción Responsable</span>
+                    </div>
+                </div>
+
+                <!-- MENÚ DE NAVEGACIÓN PRINCIPAL -->
+                <nav class="hidden md:flex items-center space-x-1 bg-gray-900/80 p-1.5 rounded-2xl border border-gray-800">
+                    <button onclick="switchSection('inicio')" id="nav-inicio" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-white bg-brand-orange font-semibold shadow-md">
+                        <i class="fa-solid fa-house mr-1.5 text-xs"></i>Inicio
+                    </button>
+                    <button onclick="switchSection('mascotas')" id="nav-mascotas" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800/60">
+                        <i class="fa-solid fa-paw mr-1.5 text-xs"></i>Mascotas
+                    </button>
+                    <button onclick="switchSection('aliados')" id="nav-aliados" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800/60">
+                        <i class="fa-solid fa-handshake mr-1.5 text-xs"></i>Aliados & Refugios
+                    </button>
+                    <button onclick="switchSection('requisitos')" id="nav-requisitos" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800/60">
+                        <i class="fa-solid fa-clipboard-check mr-1.5 text-xs"></i>Requisitos
+                    </button>
+                    <button onclick="switchSection('ayudar')" id="nav-ayudar" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800/60">
+                        <i class="fa-solid fa-hand-holding-heart mr-1.5 text-xs"></i>Ayudar
+                    </button>
+                </nav>
+
+                <!-- BOTONES DE ACCIÓN RÁPIDA -->
+                <div class="hidden lg:flex items-center space-x-3">
+                    <button onclick="openTestMatchModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold border border-emerald-500/40 text-emerald-400 bg-emerald-950/40 hover:bg-emerald-900/60 transition-all duration-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Test Match Pet</span>
+                    </button>
+                    <a href="https://wa.me/593991234567?text=Hola,%20quisiera%20información%20sobre%20el%20proceso%20de%20adopción" target="_blank" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-orange hover:bg-orange-500 text-slate-950 transition-all duration-200 shadow-md shadow-orange-500/20 flex items-center space-x-2">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>¡Adoptar Ahora!</span>
+                    </a>
+                </div>
+
+                <!-- BOTÓN MÓVIL (MENÚ HAMBURGUESA) -->
+                <div class="md:hidden flex items-center space-x-2">
+                    <button onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-gray-800 text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENÚ DESPLEGABLE MÓVIL -->
+        <div id="mobile-menu" class="hidden md:hidden border-b border-gray-800 bg-[#0b0f19] px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchSection('inicio'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-white bg-gray-800/60 flex items-center space-x-3">
+                <i class="fa-solid fa-house text-brand-orange"></i><span>Inicio</span>
+            </button>
+            <button onclick="switchSection('mascotas'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-gray-300 hover:text-white flex items-center space-x-3">
+                <i class="fa-solid fa-paw text-brand-orange"></i><span>Mascotas</span>
+            </button>
+            <button onclick="switchSection('aliados'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-gray-300 hover:text-white flex items-center space-x-3">
+                <i class="fa-solid fa-handshake text-brand-orange"></i><span>Aliados & Refugios</span>
+            </button>
+            <button onclick="switchSection('requisitos'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-gray-300 hover:text-white flex items-center space-x-3">
+                <i class="fa-solid fa-clipboard-check text-brand-orange"></i><span>Requisitos</span>
+            </button>
+            <button onclick="switchSection('ayudar'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-gray-300 hover:text-white flex items-center space-x-3">
+                <i class="fa-solid fa-hand-holding-heart text-brand-orange"></i><span>Ayudar</span>
+            </button>
+            <div class="pt-2 border-t border-gray-800 flex flex-col space-y-2">
+                <button onclick="openTestMatchModal(); toggleMobileMenu()" class="w-full text-center py-2.5 rounded-xl text-xs font-bold border border-emerald-500/40 text-emerald-400 bg-emerald-950/30">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Test Match Pet
+                </button>
+                <a href="https://wa.me/593991234567?text=Hola,%20quisiera%20informaci%C3%B3n%20sobre%20adopci%C3%B3n" target="_blank" class="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-brand-orange text-slate-950">
+                    <i class="fa-brands fa-whatsapp mr-2"></i>Contactar por WhatsApp
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- PANEL 0: INICIO (HERO + QUIÉNES SOMOS + TESTIMONIOS) -->
+        <section id="panel-inicio" class="tab-panel animate-fade-in space-y-12">
+            
+            <div class="relative rounded-3xl p-6 sm:p-12 lg:p-14 glass-card border border-gray-800 space-y-8 overflow-hidden">
+                <div class="max-w-7xl mx-auto w-full relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        
+                        <div class="lg:col-span-8 space-y-6">
+                            <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/30">
+                                <i class="fa-solid fa-heart mr-2 text-xs text-orange-400"></i>Refugio & Red Rescatista Guayaquil
+                            </span>
+                            
+                            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
+                                Adopta un cachorro y <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">cambia una vida.</span>
+                            </h1>
+                            
+                            <p class="text-base sm:text-lg text-gray-300 max-w-2xl font-normal leading-relaxed">
+                                En <strong class="text-white">Hogar Patitas</strong> conectamos a refugios y rescatistas independientes con familias dispuestas a brindar un hogar a perros y gatos lleno de amor. Encuentra a tu compañero ideal de forma transparente.
+                            </p>
+
+                            <!-- BUSCADOR / FILTRO RÁPIDO -->
+                            <div class="p-4 rounded-2xl bg-gray-950/80 border border-gray-800 shadow-xl space-y-3 sm:space-y-0 sm:flex sm:items-center sm:space-x-3 backdrop-blur-md">
+                                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <select id="hero-species" class="bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-orange-500">
+                                        <option value="todos">Todas las mascotas</option>
+                                        <option value="perro">Perros</option>
+                                        <option value="gato">Gatos</option>
+                                    </select>
+                                    <select id="hero-age" class="bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-orange-500">
+                                        <option value="todos">Cualquier edad</option>
+                                        <option value="cachorro">Cachorro / Gatito</option>
+                                        <option value="joven">Joven</option>
+                                        <option value="adulto">Adulto</option>
+                                    </select>
+                                    <select id="hero-location" class="bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-orange-500">
+                                        <option value="todos">📍 Guayaquil & Zonas</option>
+                                        <option value="norte">Norte de Guayaquil</option>
+                                        <option value="centro">Centro / Sur</option>
+                                        <option value="sambo">Samborondón / Daule</option>
+                                    </select>
+                                </div>
+                                <button onclick="applyHeroFilters()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-orange hover:bg-orange-500 text-slate-950 font-bold text-xs transition-all flex items-center justify-center space-x-2 shadow-lg shadow-orange-500/20 whitespace-nowrap">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <span>Ver Resultados</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- FOTO DESTACADA DEL HERO -->
+                        <div class="lg:col-span-4 relative">
+                            <div class="relative rounded-2xl overflow-hidden border border-gray-700 shadow-2xl group">
+                                <img id="hero-pet-img" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=800&auto=format&fit=crop" 
+                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?q=80&w=800&auto=format&fit=crop';" 
+                                     alt="Perrito destacado" class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent"></div>
+                                <div class="absolute bottom-4 left-4 right-4">
+                                    <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-orange-500 text-slate-950 uppercase tracking-wider mb-2 inline-block">Amor Incondicional</span>
+                                    <p class="text-xs text-gray-200 font-medium">Cada adopción transforma dos vidas: la de ellos y la tuya.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN SOBRE NOSOTROS -->
+            <div class="rounded-3xl border border-gray-800 p-8 glass-card space-y-6">
+                <div class="max-w-3xl">
+                    <span class="text-xs font-bold text-brand-orange uppercase tracking-widest block mb-1">Nuestra Misión y Visión</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">¿Quiénes somos en Hogar Patitas?</h2>
+                    <p class="text-gray-300 text-sm mt-3 leading-relaxed">
+                        Somos un equipo apasionado de voluntarios y rescatistas independientes en la ciudad de Guayaquil. Trabajamos para rescatar, rehabilitar y encontrar familias definitivas para animales en situación de abandono o vulnerabilidad. Promovemos activamente la tenencia responsable y la esterilización como únicos medios de control ético de la población animal.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-gray-800/80">
+                    <div class="flex items-start space-x-4 p-4 rounded-2xl bg-gray-950/60 border border-gray-800">
+                        <div class="p-3 rounded-xl bg-orange-500/10 text-brand-orange">
+                            <i class="fa-solid fa-shield-heart text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Rescate Ético</h3>
+                            <p class="text-xs text-gray-400 mt-1">Atención médica prioritaria y proceso de recuperación integral antes de iniciar su búsqueda de hogar.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4 p-4 rounded-2xl bg-gray-950/60 border border-gray-800">
+                        <div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
+                            <i class="fa-solid fa-stethoscope text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Salud Garantizada</h3>
+                            <p class="text-xs text-gray-400 mt-1">Entrega de mascotas con carné de vacunas al día, desparasitadas y esterilizadas o con compromiso de esterilización.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4 p-4 rounded-2xl bg-gray-950/60 border border-gray-800">
+                        <div class="p-3 rounded-xl bg-sky-500/10 text-sky-400">
+                            <i class="fa-solid fa-users text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Comunidad Activa</h3>
+                            <p class="text-xs text-gray-400 mt-1">Acompañamiento y seguimiento posadopción para asegurar una adaptación armónica en el nuevo hogar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN: TESTIMONIOS -->
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-brand-orange uppercase tracking-widest block">Historias de Éxito</span>
+                        <h2 class="text-2xl font-extrabold text-white">Finales felices que motivan</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-6 rounded-2xl glass-card border border-gray-800 flex flex-col justify-between space-y-4">
+                        <p class="text-xs sm:text-sm text-gray-300 italic leading-relaxed">
+                            "Adoptar a Rocky a través de Hogar Patitas fue la mejor decisión. Nos acompañaron en todo el proceso de evaluación y nos dieron consejos buenísimos para adaptar a nuestro departamento. ¡Hoy Rocky es el rey de la casa!"
+                        </p>
+                        <div class="flex items-center space-x-3 pt-4 border-t border-gray-800">
+                            <div class="w-10 h-10 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center font-bold text-orange-400 text-xs">
+                                CM
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Familia Cordero-Mendoza</h4>
+                                <span class="text-[10px] text-gray-400">Adoptaron a Rocky • Urdesa, Guayaquil</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl glass-card border border-gray-800 flex flex-col justify-between space-y-4">
+                        <p class="text-xs sm:text-sm text-gray-300 italic leading-relaxed">
+                            "Mía llegó súper asustada pero muy limpia y desparasitada. Gracias al apoyo constante de las voluntarias pudimos ganarnos su confianza en pocos días. No imagino mis mañanas sin sus ronroneos."
+                        </p>
+                        <div class="flex items-center space-x-3 pt-4 border-t border-gray-800">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-bold text-emerald-400 text-xs">
+                                VA
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Valeria Alvarado</h4>
+                                <span class="text-[10px] text-gray-400">Adoptó a Mía • Samborondón</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PANEL 1: CATÁLOGO DE MASCOTA -->
+        <section id="panel-mascotas" class="tab-panel hidden animate-fade-in space-y-8">
+            
+            <div class="rounded-3xl border border-gray-800 p-8 glass-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <span class="text-xs font-bold text-brand-orange uppercase tracking-widest block mb-1">Catálogo Actualizado</span>
+                    <h2 class="text-3xl font-extrabold text-white">Mascotas listas para ir a casa</h2>
+                    <p class="text-xs sm:text-sm text-gray-300 mt-1 max-w-xl">
+                        Explora perros y gatos en busca de una familia responsable. Utiliza los filtros para encontrar tu compañero idóneo.
+                    </p>
+                </div>
+
+                <!-- CONTROLES DE FILTRADO -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="filterBySpecies('todos')" id="btn-filter-todos" class="filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-brand-orange text-slate-950 transition-all">
+                        Todos
+                    </button>
+                    <button onclick="filterBySpecies('perro')" id="btn-filter-perro" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white transition-all border border-gray-700">
+                        <i class="fa-solid fa-dog mr-1.5"></i>Perros
+                    </button>
+                    <button onclick="filterBySpecies('gato')" id="btn-filter-gato" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white transition-all border border-gray-700">
+                        <i class="fa-solid fa-cat mr-1.5"></i>Gatos
+                    </button>
+                </div>
+            </div>
+
+            <div id="pets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Se puebla dinámicamente desde JavaScript -->
+            </div>
+
+        </section>
+
+        <!-- PANEL NUEVO: ALIADOS ESTRATÉGICOS, REFUGIOS Y MAPA DE GUAYAQUIL -->
+        <section id="panel-aliados" class="tab-panel hidden animate-fade-in space-y-10">
+            
+            <!-- ENCABEZADO DE LA SECCIÓN Y EXPLICACIÓN DEL MODELO DE NEGOCIO -->
+            <div class="rounded-3xl border border-gray-800 p-8 glass-card space-y-6">
+                <div class="max-w-3xl">
+                    <span class="text-xs font-bold text-brand-orange uppercase tracking-widest block mb-1">Modelo de Sostenibilidad & Red Aliada</span>
+                    <h2 class="text-3xl font-extrabold text-white">Nuestros Refugios y Aliados Estratégicos</h2>
+                    <p class="text-gray-300 text-sm mt-3 leading-relaxed">
+                        En <strong class="text-white">Hogar Patitas</strong> no solo conectamos adopciones gratuitas; hemos construido una red de alianzas estratégicas con empresas del sector pet (veterinarias, spas, tiendas de estética y peluquería canina). A través de convenios de patrocinio, paquetes de bienvenida para adoptantes y comisiones éticas por servicios recomendados, financiamos las esterilizaciones, atención veterinaria crítica y logística de los refugios aliados.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-gray-800/80">
+                    <div class="p-5 rounded-2xl bg-gray-950/70 border border-gray-800 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-house-chimney-medical"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">Refugios Aliados</h3>
+                        <p class="text-xs text-gray-400">Centros de rescate y santuarios en Guayaquil, Samborondón y Daule de donde albergamos y traemos las mascotas rescatadas.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gray-950/70 border border-gray-800 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">Veterinarias de Red</h3>
+                        <p class="text-xs text-gray-400">Clínicas con tarifa preferencial para vacunas, desparasitación y cirugías de esterilización de los rescatados.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gray-950/70 border border-gray-800 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-scissors"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">Spas & Peluquerías</h3>
+                        <p class="text-xs text-gray-400">Negocios asociados que brindan grooming, baños de higiene y kits de bienvenida a los nuevos adoptantes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAPA INTERACTIVO Y LISTADO DE ALIADOS EN GUAYAQUIL -->
+            <div class="rounded-3xl border border-gray-800 p-6 sm:p-8 glass-card space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest block mb-1">Mapa de Cobertura en Guayaquil & Alrededores</span>
+                        <h3 class="text-2xl font-extrabold text-white">Ubicación de Refugios y Puntos Aliados</h3>
+                        <p class="text-xs text-gray-300 mt-1">Haz clic en los marcadores del mapa para ver los servicios, beneficios para adoptantes y dirección.</p>
+                    </div>
+
+                    <!-- FILTROS DEL MAPA -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterMapMarkers('todos')" id="map-btn-todos" class="map-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-orange text-slate-950">
+                            Todos
+                        </button>
+                        <button onclick="filterMapMarkers('veterinaria')" id="map-btn-veterinaria" class="map-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white border border-gray-700">
+                            🏥 Veterinarias
+                        </button>
+                        <button onclick="filterMapMarkers('spa')" id="map-btn-spa" class="map-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white border border-gray-700">
+                            ✂️ Spas & Peluquerías
+                        </button>
+                        <button onclick="filterMapMarkers('refugio')" id="map-btn-refugio" class="map-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white border border-gray-700">
+                            🏡 Refugios
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DEL MAPA REAL LEAFLET -->
+                <div id="map" class="w-full h-[420px] rounded-2xl border border-gray-800 z-10 overflow-hidden shadow-2xl"></div>
+
+                <!-- TARJETAS DESTACADAS DE ALIADOS Y REFUGIOS -->
+                <div class="pt-4 border-t border-gray-800 space-y-4">
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider">Directorio de Aliados Estratégicos</h4>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="directory-grid">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PANEL 2: REQUISITOS -->
+        <section id="panel-requisitos" class="tab-panel hidden animate-fade-in space-y-8">
+            
+            <div class="rounded-3xl border border-gray-800 p-8 glass-card">
+                <span class="text-xs font-bold text-brand-orange uppercase tracking-widest block mb-1">Paso a Paso</span>
+                <h2 class="text-3xl font-extrabold text-white">¿Cómo es el proceso de adopción en Hogar Patitas?</h2>
+                <p class="text-xs sm:text-sm text-gray-300 mt-2 max-w-2xl">
+                    Nuestro objetivo es garantizar una adopción permanente, amorosa y responsable. El proceso es 100% gratuito.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
+                    <div class="p-5 rounded-2xl bg-gray-950/80 border border-gray-800 relative">
+                        <span class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center text-sm mb-3">1</span>
+                        <h3 class="text-sm font-bold text-white">Encuentra a tu Match</h3>
+                        <p class="text-xs text-gray-400 mt-1">Explora el catálogo o realiza nuestro Test de Compatibilidad Mascotas.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gray-950/80 border border-gray-800 relative">
+                        <span class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center text-sm mb-3">2</span>
+                        <h3 class="text-sm font-bold text-white">Solicitud Digital</h3>
+                        <p class="text-xs text-gray-400 mt-1">Llena nuestro formulario básico sobre tu estilo de vida y hogar.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gray-950/80 border border-gray-800 relative">
+                        <span class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center text-sm mb-3">3</span>
+                        <h3 class="text-sm font-bold text-white">Entrevista Breve</h3>
+                        <p class="text-xs text-gray-400 mt-1">Coordinamos una llamada para solventar dudas y conocernos mejor.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gray-950/80 border border-gray-800 relative border-brand-orange/40">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-sm mb-3">4</span>
+                        <h3 class="text-sm font-bold text-white">¡Bienvenido a Casa!</h3>
+                        <p class="text-xs text-gray-400 mt-1">Conectas con el refugio/rescatista para la entrega con su carné de vacunas.</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-8 border-t border-gray-800 space-y-6">
+                    <h3 class="text-lg font-bold text-white">Requisitos y Permisos Obligatorios</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex items-start space-x-3 p-4 rounded-xl bg-gray-950/60 border border-gray-800">
+                            <i class="fa-solid fa-circle-check text-emerald-400 mt-1"></i>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Ser mayor de edad</h4>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Presentar cédula de identidad vigente y comprobante de residencia (planilla de luz/agua).</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3 p-4 rounded-xl bg-gray-950/60 border border-gray-800">
+                            <i class="fa-solid fa-file-contract text-emerald-400 mt-1"></i>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Permiso de Arriendo / Condominio</h4>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Autorización escrita del arrendador o administración del inmueble para la tenencia de mascotas.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3 p-4 rounded-xl bg-gray-950/60 border border-gray-800">
+                            <i class="fa-solid fa-house-chimney-window text-emerald-400 mt-1"></i>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Espacio Adecuado & Protegido</h4>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Cerramiento seguro para perros o mallas de protección en departamentos/balcones si es para un gato.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3 p-4 rounded-xl bg-gray-950/60 border border-gray-800">
+                            <i class="fa-solid fa-heart-pulse text-emerald-400 mt-1"></i>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Compromiso Sanitario y Veterinario</h4>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Solvencia para cubrir alimentación de calidad, desparasitación periódica y atenciones de salud.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+                        <div class="flex items-center space-x-2 text-amber-400 font-bold text-xs uppercase tracking-wider">
+                            <i class="fa-solid fa-file-signature"></i>
+                            <span>Compromisos al Firmar el Acta de Adopción</span>
+                        </div>
+                        <ul class="text-xs text-gray-300 space-y-2 list-disc list-inside">
+                            <li><strong class="text-white">Esterilización Obligatoria:</strong> Si la mascota es entregada aún cachorra, el adoptante se compromete a su esterilización en la fecha agendada.</li>
+                            <li><strong class="text-white">Seguimiento Post-Adopción:</strong> Aceptación de fotos/videos de actualización periódicos durante los primeros meses.</li>
+                            <li><strong class="text-white">Cuidado Amigable:</strong> Cero cadenas, cero abandono y trato respetuoso como miembro completo del hogar.</li>
+                        </ul>
+                    </div>
+
+                    <div class="text-center pt-2">
+                        <a href="https://wa.me/593991234567?text=Hola,%20tengo%20dudas%20sobre%20los%20permisos%20de%20arriendo%20o%20requisitos" target="_blank" class="inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-bold text-xs border border-gray-700 transition-all">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+                            <span>¿Tienes dudas con tus permisos? Escríbenos directamente</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PANEL 3: AYUDAR -->
+        <section id="panel-ayudar" class="tab-panel hidden animate-fade-in space-y-8">
+            
+            <div class="rounded-3xl border border-gray-800 p-8 sm:p-12 glass-card">
+                <div class="max-w-3xl mb-8">
+                    <span class="text-xs font-bold text-brand-orange uppercase tracking-widest block mb-1">Red de Apoyo</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Formas de Sumarte y Apoyar</h2>
+                    <p class="text-xs sm:text-sm text-gray-300 mt-2">
+                        Conoce cómo puedes transformar vidas aunque no puedas adoptar en este momento.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- TARJETA 1: DONAR ALIMENTO -->
+                    <div class="p-6 rounded-2xl bg-gray-950/80 border border-gray-800 space-y-4 flex flex-col justify-between hover:border-orange-500/40 transition-all">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-xl font-bold">
+                                <i class="fa-solid fa-bowl-rice"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Donar Alimento</h3>
+                            <p class="text-xs text-gray-400 leading-relaxed">
+                                Apoya la alimentación diaria de perritos y gatitos rescatados en hogares temporales y refugios aliados.
+                            </p>
+                            <ul class="text-[11px] text-gray-300 space-y-1.5 pt-2">
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-orange-400 text-[10px]"></i><span>Alimento seco y húmedo</span></li>
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-orange-400 text-[10px]"></i><span>Leche maternizada para lactantes</span></li>
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-location-dot text-orange-400 text-[10px]"></i><span>Puntos de acopio en Guayaquil</span></li>
+                            </ul>
+                        </div>
+
+                        <button onclick="openModal('modal-donar-alimento')" class="w-full py-2.5 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-bold border border-gray-700 transition-all text-center">
+                            <i class="fa-solid fa-circle-info mr-2"></i>Ver Alimentos Aceptados & Requisitos
+                        </button>
+                    </div>
+
+                    <!-- TARJETA 2: APADRINAR UN PELUDO -->
+                    <div class="p-6 rounded-2xl bg-gray-950/80 border border-gray-800 space-y-4 flex flex-col justify-between hover:border-emerald-500/40 transition-all">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl font-bold">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Apadrina un Peludo</h3>
+                            <p class="text-xs text-gray-400 leading-relaxed">
+                                Ideal para quienes <strong class="text-white">no tienen espacio en casa</strong> pero desean ayudar. Cubre alimento y salud mientras te mantenemos en contacto continuo.
+                            </p>
+                            <ul class="text-[11px] text-gray-300 space-y-1.5 pt-2">
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-camera text-emerald-400 text-[10px]"></i><span>Recibes fotos y videos periódicos</span></li>
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-shield-virus text-emerald-400 text-[10px]"></i><span>Cubre salud y vacuna de un cachorro</span></li>
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-calendar-check text-emerald-400 text-[10px]"></i><span>Aporte mensual flexible</span></li>
+                            </ul>
+                        </div>
+
+                        <button onclick="openModal('modal-apadrinar')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 text-xs font-bold border border-emerald-500/40 transition-all text-center">
+                            <i class="fa-solid fa-user-plus mr-2"></i>Ver Propósito & Ser Padrino
+                        </button>
+                    </div>
+
+                    <!-- TARJETA 3: REPORTAR EMERGENCIA -->
+                    <div class="p-6 rounded-2xl bg-gray-950/80 border border-gray-800 space-y-4 flex flex-col justify-between hover:border-rose-500/40 transition-all">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl font-bold">
+                                <i class="fa-solid fa-truck-medical"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Reportar Emergencia</h3>
+                            <p class="text-xs text-gray-400 leading-relaxed">
+                                ¿Encontraste un animal herido, atropellado o en situación crítica? Proporciona la información completa para activar la red de auxilio.
+                            </p>
+                            <ul class="text-[11px] text-gray-300 space-y-1.5 pt-2">
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-bolt text-rose-400 text-[10px]"></i><span>Canalización con rescatistas</span></li>
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-map-pin text-rose-400 text-[10px]"></i><span>Ubicación exacta y fotografías</span></li>
+                                <li class="flex items-center space-x-2"><i class="fa-solid fa-house-medical text-rose-400 text-[10px]"></i><span>Evaluación de acogida temporal</span></li>
+                            </ul>
+                        </div>
+
+                        <button onclick="openModal('modal-emergencia')" class="w-full py-2.5 px-4 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-bold border border-rose-500/40 transition-all text-center">
+                            <i class="fa-solid fa-pen-to-square mr-2"></i>Llenar Formulario de Emergencia
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER DE NAVEGACIÓN DE PÁGINA -->
+    <footer class="bg-[#080b12]/90 border-t border-gray-800/80 py-8 text-gray-400 text-xs backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            
+            <div class="space-y-2">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-paw text-brand-orange text-lg"></i>
+                    <span class="font-bold text-white text-sm">PATITAS HOGAR</span>
+                </div>
+                <p class="text-gray-400 text-[11px]">
+                    Plataforma de adopción responsable y red de aliados en Guayaquil, Ecuador. Fomentamos la tenencia amorosa, sostenibilidad y bienestar animal.
+                </p>
+            </div>
+
+            <div class="space-y-1 text-left md:text-center">
+                <span class="font-bold text-white block text-xs">UBICACIÓN & CONTACTO</span>
+                <p class="text-gray-400 text-[11px]"><i class="fa-solid fa-location-dot mr-1.5 text-orange-400"></i>Guayaquil, Ecuador</p>
+                <p class="text-gray-400 text-[11px]"><i class="fa-solid fa-envelope mr-1.5 text-orange-400"></i>adopciones@hogarpatitas.org</p>
+                <p class="text-gray-400 text-[11px]"><i class="fa-solid fa-phone mr-1.5 text-orange-400"></i>+593 99 123 4567</p>
+            </div>
+
+            <div class="space-y-1 text-left md:text-right">
+                <span class="font-bold text-white block text-xs">HORARIO DE ATENCIÓN</span>
+                <p class="text-gray-400 text-[11px]">Lunes a Sábado: 09:00 - 18:00</p>
+                <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mt-1">
+                    <i class="fa-solid fa-heart mr-1"></i>Adopciones 100% gratuitas
+                </span>
+            </div>
+
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mt-6 border-t border-gray-900 text-center text-[10px] text-gray-500">
+            © 2026 Hogar Patitas Guayaquil. Todos los derechos reservados. Juntos salvando vidas peludas. 🐾
+        </div>
+    </footer>
+
+    <!-- MODALES Y SCRIPTS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- MODAL 1: TEST MATCH PET -->
+    <div id="modal-test-match" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-gray-900 rounded-3xl max-w-lg w-full p-6 border border-gray-800 relative space-y-4 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeTestMatchModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Test de Compatibilidad</span>
+                <h3 class="text-xl font-bold text-white">Descubre tu Match Ideal 🐶🐱</h3>
+                <p class="text-xs text-gray-400">Responde estas 3 preguntas sencillas para sugerirte la mascota ideal.</p>
+            </div>
+
+            <form id="test-match-form" onsubmit="submitTestMatch(event)" class="space-y-4 pt-2">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-gray-300">1. ¿En qué tipo de vivienda habitas?</label>
+                    <select id="q-vivienda" required class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-emerald-500">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="depa">Departamento pequeño/mediano</option>
+                        <option value="casa_sin_patio">Casa sin patio grande</option>
+                        <option value="casa_patio">Casa con patio amplio / cerramiento</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-gray-300">2. ¿Cuánto tiempo libre tienes al día para paseos/juegos?</label>
+                    <select id="q-tiempo" required class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-emerald-500">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="poco">Menos de 1 hora al día</option>
+                        <option value="medio">Entre 1 y 2 horas al día</option>
+                        <option value="mucho">Más de 2 horas (actividades al aire libre)</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-gray-300">3. ¿Tienes niños o personas adultas mayores en casa?</label>
+                    <select id="q-familia" required class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-emerald-500">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="ninos">Sí, hay niños pequeños</option>
+                        <option value="adultos">Sólo adultos / jóvenes</option>
+                        <option value="mayores">Hay adultos mayores que prefieren tranquilidad</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs transition-all shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Ver Mi Match Recomendado
+                </button>
+            </form>
+
+            <div id="test-result" class="hidden p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 space-y-3">
+                <h4 class="text-sm font-bold text-emerald-300 flex items-center">
+                    <i class="fa-solid fa-circle-check mr-2"></i>¡Resultado del Test!
+                </h4>
+                <p id="test-result-text" class="text-xs text-gray-300 leading-relaxed"></p>
+                <button onclick="closeTestMatchModal(); switchSection('mascotas');" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">
+                    Ver Catálogo Filtrado
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: FICHA DE DETALLE DE MASCOTA -->
+    <div id="modal-pet-detail" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-gray-900 rounded-3xl max-w-xl w-full border border-gray-800 relative overflow-hidden max-h-[90vh] overflow-y-auto">
+            <button onclick="closePetModal()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="relative h-64">
+                <img id="pet-detail-img" src="" alt="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-6 right-6">
+                    <span id="pet-detail-badge" class="px-3 py-1 rounded-full text-[10px] font-bold bg-orange-500 text-slate-950 uppercase tracking-wider"></span>
+                    <h3 id="pet-detail-name" class="text-2xl font-extrabold text-white mt-1"></h3>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="p-2.5 rounded-xl bg-gray-800/80 border border-gray-700">
+                        <span class="text-[10px] text-gray-400 block uppercase">Edad</span>
+                        <span id="pet-detail-age" class="text-xs font-bold text-white"></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-gray-800/80 border border-gray-700">
+                        <span class="text-[10px] text-gray-400 block uppercase">Ubicación</span>
+                        <span id="pet-detail-location" class="text-xs font-bold text-white"></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-gray-800/80 border border-gray-700">
+                        <span class="text-[10px] text-gray-400 block uppercase">Salud</span>
+                        <span class="text-xs font-bold text-emerald-400">Vacunado/a</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-1">Historia y Personalidad</h4>
+                    <p id="pet-detail-desc" class="text-xs text-gray-300 leading-relaxed"></p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-gray-800/50 border border-gray-700 space-y-1">
+                    <span class="text-xs font-bold text-brand-orange block"><i class="fa-solid fa-shield-heart mr-1.5"></i>Proceso de Adopción Gratuito</span>
+                    <p class="text-[11px] text-gray-400">Se entrega con carné sanitario, desparasitación al día y contrato de adopción responsable.</p>
+                </div>
+
+                <a id="pet-detail-whatsapp" href="#" target="_blank" class="w-full py-3 rounded-xl bg-brand-orange hover:bg-orange-500 text-slate-950 font-bold text-xs transition-all flex items-center justify-center space-x-2 shadow-lg shadow-orange-500/20">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Iniciar Solicitud por WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: DONAR ALIMENTO -->
+    <div id="modal-donar-alimento" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-gray-900 rounded-3xl max-w-lg w-full p-6 border border-gray-800 relative space-y-4 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-donar-alimento')" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-orange-400 uppercase tracking-widest">Guía de Donación</span>
+                <h3 class="text-xl font-bold text-white">Alimentos Aceptados & Puntos de Acopio</h3>
+            </div>
+
+            <div class="space-y-4 text-xs text-gray-300">
+                <div class="p-4 rounded-2xl bg-gray-800/60 border border-gray-700 space-y-2">
+                    <h4 class="font-bold text-white text-sm flex items-center">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mr-2"></i>Alimentos Permitidos:
+                    </h4>
+                    <ul class="list-disc list-inside space-y-1 text-gray-300">
+                        <li>Croquetas/Balanceado para Perro (Cachorro y Adulto).</li>
+                        <li>Croquetas/Balanceado para Gato (Gatito y Adulto).</li>
+                        <li>Comida enlatada o sobres húmedos.</li>
+                        <li>Leche maternizada o fórmula especial para lactantes.</li>
+                    </ul>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-gray-800/60 border border-gray-700 space-y-2">
+                    <h4 class="font-bold text-white text-sm flex items-center">
+                        <i class="fa-solid fa-clipboard-list text-orange-400 mr-2"></i>Requisitos de Donación:
+                    </h4>
+                    <p>Los sacos deben estar <strong class="text-white">originalmente sellados</strong> o con vigencia de caducidad visible (mínimo 2 meses antes del vencimiento) por motivos de seguridad sanitaria de los peluditos.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-gray-800/60 border border-gray-700 space-y-2">
+                    <h4 class="font-bold text-white text-sm flex items-center">
+                        <i class="fa-solid fa-map-pin text-sky-400 mr-2"></i>Puntos de Acopio en Guayaquil:
+                    </h4>
+                    <p>• <strong>Urdesa Central:</strong> Veterinaria Aliada (Lun a Sáb 09h00 - 17h00)</p>
+                    <p>• <strong>Ceibos / Vía a la Costa:</strong> Acopio voluntario coordinado previa cita.</p>
+                </div>
+            </div>
+
+            <a href="https://wa.me/593991234567?text=Hola,%20quisiera%20coordinar%20una%20donaci%C3%B3n%20de%20alimentos" target="_blank" class="w-full py-3 rounded-xl bg-brand-orange hover:bg-orange-500 text-slate-950 font-bold text-xs transition-all flex items-center justify-center space-x-2 block text-center">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Coordinar Entrega de Alimento</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- MODAL 4: APADRINAR UN PELUDO -->
+    <div id="modal-apadrinar" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-gray-900 rounded-3xl max-w-lg w-full p-6 border border-gray-800 relative space-y-4 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-apadrinar')" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Programa de Padrinos</span>
+                <h3 class="text-xl font-bold text-white">¿Cómo funciona Apadrinar? 🐾</h3>
+            </div>
+
+            <div class="space-y-4 text-xs text-gray-300">
+                <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 space-y-2">
+                    <h4 class="font-bold text-emerald-300 text-sm">Propósito & Objetivo:</h4>
+                    <p class="leading-relaxed">
+                        Este programa está pensado para personas apasionadas por los animales que <strong class="text-white">no tienen el espacio o permisos en casa</strong> para adoptar físicamente, pero desean cubrir el alimento, vacunas y esterilización de un rescate temporal.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-gray-800/60 border border-gray-700 space-y-2">
+                    <h4 class="font-bold text-white text-sm">Compromiso del Refugio con el Padrino:</h4>
+                    <ul class="list-disc list-inside space-y-1.5 text-gray-300">
+                        <li>Envío periódico de <strong class="text-white">fotos y videos del avance</strong> de tu ahijado/a.</li>
+                        <li>Reporte transparente de gastos médicos o compras de croquetas.</li>
+                        <li>Visitas o videollamadas agendadas para convivir con tu peludito.</li>
+                        <li>Notificación prioritaria cuando sea adoptado definitivamente por su familia final.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <a href="https://wa.me/593991234567?text=Hola,%20deseo%20apadrinar%20un%20peludito" target="_blank" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs transition-all flex items-center justify-center space-x-2 block text-center">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Quiero Ser Padrino de un Peludito</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- MODAL 5: REPORTAR EMERGENCIA -->
+    <div id="modal-emergencia" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-gray-900 rounded-3xl max-w-lg w-full p-6 border border-gray-800 relative space-y-4 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-emergencia')" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-rose-400 uppercase tracking-widest">Reporte Crítico</span>
+                <h3 class="text-xl font-bold text-white">Formulario de Emergencia Animal</h3>
+                <p class="text-xs text-gray-400">Ingresa los detalles clave para derivar el caso a rescatistas en zona.</p>
+            </div>
+
+            <form onsubmit="submitEmergencyForm(event)" class="space-y-3 pt-2">
+                <div>
+                    <label class="text-xs font-bold text-gray-300 block mb-1">Especie y Estado del Animal</label>
+                    <input id="em-especie" type="text" required placeholder="Ej: Perrito mestizo atropellado / Gatito abandonado" class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-rose-500">
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-gray-300 block mb-1">Ubicación Exacta / Referencias en Guayaquil</label>
+                    <input id="em-ubicacion" type="text" required placeholder="Ej: Av. Francisco de Orellana, frente a..." class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-rose-500">
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-gray-300 block mb-1">¿Puedes brindarle hogar temporal momentáneo?</label>
+                    <select id="em-temporal" required class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-rose-500">
+                        <option value="Sí, puedo resguardarlo por unas horas">Sí, puedo resguardarlo por unas horas</option>
+                        <option value="Sí, puedo darle hogar temporal unos días">Sí, puedo darle hogar temporal unos días</option>
+                        <option value="No, está en la vía pública">No, está en la vía pública sin resguardo</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-gray-300 block mb-1">Detalles Adicionales del Estado de Salud</label>
+                    <textarea id="em-detalles" rows="3" placeholder="Describe si sangra, si no puede caminar, etc." class="w-full bg-gray-800 border border-gray-700 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-rose-500"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition-all shadow-lg shadow-rose-500/20 flex items-center justify-center space-x-2">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Enviar Reporte Urgente por WhatsApp</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT PRINCIPAL -->
+    <script>
+        const sectionBackgrounds = {
+            'inicio': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1920&auto=format&fit=crop',
+            'mascotas': 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?q=80&w=1920&auto=format&fit=crop',
+            'aliados': 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?q=80&w=1920&auto=format&fit=crop',
+            'requisitos': 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?q=80&w=1920&auto=format&fit=crop',
+            'ayudar': 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?q=80&w=1920&auto=format&fit=crop'
+        };
+
+        const petsData = [
+            {
+                id: 1,
+                nombre: "Simba",
+                especie: "perro",
+                edad: "2 Años",
+                edadCategoria: "joven",
+                ubicacion: "norte",
+                imagen: "https://images.unsplash.com/photo-1552053831-71594a27632d?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Un perrito súper cariñoso, noble y activo. Le encantan los paseos en parque y convive muy bien con niños."
+            },
+            {
+                id: 2,
+                nombre: "Mía",
+                especie: "gato",
+                edad: "1 Año",
+                edadCategoria: "joven",
+                ubicacion: "centro",
+                imagen: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Gatita juguetona, muy limpia y acostumbrada a la caja de arena. Ideal para departamentos."
+            },
+            {
+                id: 3,
+                nombre: "Bruno",
+                especie: "perro",
+                edad: "8 Meses",
+                edadCategoria: "cachorro",
+                ubicacion: "sambo",
+                imagen: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Es juguetón, le encantan los niños y se lleva excelente con otros perros. Ya tiene su primera vacuna."
+            },
+            {
+                id: 4,
+                nombre: "Luna",
+                especie: "gato",
+                edad: "6 Meses",
+                edadCategoria: "cachorro",
+                ubicacion: "norte",
+                imagen: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Una gatita tricolor de ojos hermosos. Muy cariñosa y tranquila, busca un hogar dulce."
+            },
+            {
+                id: 5,
+                nombre: "Mateo",
+                especie: "perro",
+                edad: "4 Años",
+                edadCategoria: "adulto",
+                ubicacion: "centro",
+                imagen: "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Un perro protector, muy educado y obediente. Busca un hogar tranquilo sin ruidos estridentes."
+            },
+            {
+                id: 6,
+                nombre: "Cleo",
+                especie: "gato",
+                edad: "4 Meses",
+                edadCategoria: "cachorro",
+                ubicacion: "sambo",
+                imagen: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Gatita muy curiosa y ágil. Le encanta perseguir plumas y explorar rincones iluminados."
+            },
+            {
+                id: 7,
+                nombre: "Rocky",
+                especie: "perro",
+                edad: "1.5 Años",
+                edadCategoria: "joven",
+                ubicacion: "norte",
+                imagen: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Perro mestizo cariñoso con mirada tierna. Ama correr y los mimos en las orejitas."
+            },
+            {
+                id: 8,
+                nombre: "Nala",
+                especie: "gato",
+                edad: "3 Años",
+                edadCategoria: "adulto",
+                ubicacion: "centro",
+                imagen: "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=800&auto=format&fit=crop",
+                descripcion: "Gata elegante y serena. Muy cariñosa una vez que entra en confianza con su tutor."
+            }
+        ];
+
+        // DATOS DE ALIADOS ESTRATÉGICOS Y REFUGIOS EN GUAYAQUIL
+        const partnersData = [
+            {
+                id: "p1",
+                nombre: "Veterinaria Aliada Urdesa",
+                tipo: "veterinaria",
+                lat: -2.1670,
+                lng: -79.9080,
+                sector: "Urdesa Central, Guayaquil",
+                beneficio: "20% desc. en primera consulta + kit vacunas",
+                icono: "🏥"
+            },
+            {
+                id: "p2",
+                nombre: "Pet Spa & Grooming Ceibos",
+                tipo: "spa",
+                lat: -2.1750,
+                lng: -79.9320,
+                sector: "Los Ceibos, Guayaquil",
+                beneficio: "1er Baño e Higiene con 30% desc. para adoptantes",
+                icono: "✂️"
+            },
+            {
+                id: "p3",
+                nombre: "Refugio Huellitas Samborondón",
+                tipo: "refugio",
+                lat: -2.1400,
+                lng: -79.8650,
+                sector: "Samborondón, Km 2.5",
+                beneficio: "Albergue aliado con 25 rescates activos",
+                icono: "🏡"
+            },
+            {
+                id: "p4",
+                nombre: "Clínica Veterinaria San Francisco",
+                tipo: "veterinaria",
+                lat: -2.1950,
+                lng: -79.8850,
+                sector: "Centro de Guayaquil",
+                beneficio: "Esterilizaciones con tarifa social de apoyo",
+                icono: "🏥"
+            },
+            {
+                id: "p5",
+                nombre: "Peluquería & Pet Boutique",
+                tipo: "spa",
+                lat: -2.1350,
+                lng: -79.8680,
+                sector: "La Aurora / Daule",
+                beneficio: "Cupón $10 en primer accesorio o camita",
+                icono: "🛍️"
+            },
+            {
+                id: "p6",
+                nombre: "Fundación Rescatistas del Norte",
+                tipo: "refugio",
+                lat: -2.1200,
+                lng: -79.8980,
+                sector: "Norte de Guayaquil (Garzota)",
+                beneficio: "Red de hogares temporales para perritos",
+                icono: "🏡"
+            }
+        ];
+
+        let mapInstance = null;
+        let mapMarkers = [];
+
+        function renderPets(list) {
+            const container = document.getElementById('pets-grid');
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 p-6 rounded-2xl glass-card">
+                        <i class="fa-solid fa-face-frown text-3xl text-gray-500 mb-2"></i>
+                        <p class="text-sm font-medium text-gray-300">No encontramos mascotas con esos criterios específicos.</p>
+                        <button onclick="filterBySpecies('todos')" class="mt-3 px-4 py-2 rounded-xl bg-brand-orange text-slate-950 font-bold text-xs">
+                            Ver todas las mascotas
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(pet => `
+                <div class="rounded-2xl overflow-hidden glass-card glass-card-hover border border-gray-800 flex flex-col justify-between">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${pet.imagen}" 
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=800&auto=format&fit=crop';" 
+                             alt="${pet.nombre}" class="w-full h-full object-cover">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${pet.especie === 'perro' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-slate-950'}">
+                            <i class="fa-solid ${pet.especie === 'perro' ? 'fa-dog' : 'fa-cat'} mr-1"></i>${pet.especie}
+                        </span>
+                    </div>
+
+                    <div class="p-4 space-y-2 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-extrabold text-white">${pet.nombre}</h3>
+                                <span class="text-[11px] text-gray-400 font-medium">${pet.edad}</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1 line-clamp-2">${pet.descripcion}</p>
+                        </div>
+
+                        <button onclick="openPetModal(${pet.id})" class="w-full mt-3 py-2 rounded-xl bg-gray-800/80 hover:bg-gray-700 text-white font-bold text-xs border border-gray-700 transition-all flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-heart text-rose-400 text-xs"></i>
+                            <span>Conocer a ${pet.nombre}</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchSection(tab) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+
+            const target = document.getElementById(`panel-${tab}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            if (sectionBackgrounds[tab]) {
+                document.body.style.backgroundImage = `linear-gradient(180deg, rgba(11, 15, 25, 0.82) 0%, rgba(11, 15, 25, 0.90) 100%), url('${sectionBackgrounds[tab]}')`;
+            }
+
+            const navs = ['inicio', 'mascotas', 'aliados', 'requisitos', 'ayudar'];
+            navs.forEach(item => {
+                const btn = document.getElementById(`nav-${item}`);
+                if (btn) {
+                    if (item === tab) {
+                        btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-white bg-brand-orange font-semibold shadow-md";
+                    } else {
+                        btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800/60";
+                    }
+                }
+            });
+
+            if (tab === 'aliados') {
+                setTimeout(() => {
+                    initInteractiveMap();
+                }, 200);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function filterBySpecies(species) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white transition-all border border-gray-700";
+            });
+
+            const activeBtn = document.getElementById(`btn-filter-${species}`);
+            if (activeBtn) {
+                activeBtn.className = "filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-brand-orange text-slate-950 transition-all";
+            }
+
+            if (species === 'todos') {
+                renderPets(petsData);
+            } else {
+                const filtered = petsData.filter(p => p.especie === species);
+                renderPets(filtered);
+            }
+        }
+
+        function applyHeroFilters() {
+            const species = document.getElementById('hero-species').value;
+            const age = document.getElementById('hero-age').value;
+            const location = document.getElementById('hero-location').value;
+
+            let result = petsData;
+
+            if (species !== 'todos') {
+                result = result.filter(p => p.especie === species);
+            }
+
+            if (age !== 'todos') {
+                result = result.filter(p => p.edadCategoria === age);
+            }
+
+            if (location !== 'todos') {
+                result = result.filter(p => p.ubicacion === location);
+            }
+
+            switchSection('mascotas');
+            renderPets(result);
+        }
+
+        /* INICIALIZACIÓN DEL MAPA LEAFLET EN MODO OSCURO PARA GUAYAQUIL */
+        function initInteractiveMap() {
+            if (!mapInstance) {
+                // Coordenadas centras en Guayaquil (-2.16, -79.89)
+                mapInstance = L.map('map').setView([-2.1600, -79.8950], 12);
+
+                // Tiles en modo oscuro CartoDB Dark Matter
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap &copy; CARTO'
+                }).addTo(mapInstance);
+
+                renderMapMarkers(partnersData);
+                renderDirectoryGrid(partnersData);
+            } else {
+                mapInstance.invalidateSize();
+            }
+        }
+
+        function renderMapMarkers(list) {
+            // Limpiar marcadores viejos
+            mapMarkers.forEach(m => mapInstance.removeLayer(m));
+            mapMarkers = [];
+
+            list.forEach(p => {
+                const marker = L.marker([p.lat, p.lng]).addTo(mapInstance);
+                const popupContent = `
+                    <div style="font-family: Inter, sans-serif;">
+                        <span style="font-size: 10px; font-weight: bold; color: #F49A2E; text-transform: uppercase;">${p.icono} ${p.tipo.toUpperCase()}</span>
+                        <h4 style="font-size: 13px; font-weight: bold; margin: 2px 0; color: #ffffff;">${p.nombre}</h4>
+                        <p style="font-size: 11px; color: #94a3b8; margin-bottom: 6px;">📍 ${p.sector}</p>
+                        <div style="background: rgba(244, 154, 46, 0.15); padding: 6px 8px; border-radius: 6px; font-size: 10px; color: #fdba74; font-weight: 600;">
+                            🎁 ${p.beneficio}
+                        </div>
+                    </div>
+                `;
+                marker.bindPopup(popupContent);
+                mapMarkers.push(marker);
+            });
+        }
+
+        function renderDirectoryGrid(list) {
+            const container = document.getElementById('directory-grid');
+            if (!container) return;
+
+            container.innerHTML = list.map(p => `
+                <div class="p-4 rounded-2xl bg-gray-950/70 border border-gray-800 space-y-2 hover:border-brand-orange/50 transition-all">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-orange uppercase">${p.icono} ${p.tipo}</span>
+                        <span class="text-[10px] text-gray-400 bg-gray-800 px-2 py-0.5 rounded-md">Aliado Verificado</span>
+                    </div>
+                    <h5 class="text-sm font-bold text-white">${p.nombre}</h5>
+                    <p class="text-xs text-gray-400"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>${p.sector}</p>
+                    <div class="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20 text-[11px] text-orange-300 font-medium">
+                        <i class="fa-solid fa-tag mr-1"></i> ${p.beneficio}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMapMarkers(type) {
+            document.querySelectorAll('.map-filter-btn').forEach(btn => {
+                btn.className = "map-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 hover:text-white border border-gray-700";
+            });
+
+            const activeBtn = document.getElementById(`map-btn-${type}`);
+            if (activeBtn) {
+                activeBtn.className = "map-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-orange text-slate-950";
+            }
+
+            if (type === 'todos') {
+                renderMapMarkers(partnersData);
+                renderDirectoryGrid(partnersData);
+            } else {
+                const filtered = partnersData.filter(p => p.tipo === type);
+                renderMapMarkers(filtered);
+                renderDirectoryGrid(filtered);
+            }
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openPetModal(petId) {
+            const pet = petsData.find(p => p.id === petId);
+            if (!pet) return;
+
+            document.getElementById('pet-detail-img').src = pet.imagen;
+            document.getElementById('pet-detail-name').innerText = pet.nombre;
+            document.getElementById('pet-detail-badge').innerText = pet.especie.toUpperCase();
+            document.getElementById('pet-detail-age').innerText = pet.edad;
+            document.getElementById('pet-detail-desc').innerText = pet.descripcion;
+
+            let locText = "Guayaquil";
+            if (pet.ubicacion === 'norte') locText = "Norte Gye";
+            if (pet.ubicacion === 'centro') locText = "Centro Gye";
+            if (pet.ubicacion === 'sambo') locText = "Samborondón";
+            document.getElementById('pet-detail-location').innerText = locText;
+
+            const msg = encodeURIComponent(`Hola, estoy interesado en adoptar a ${pet.nombre} (${pet.especie}). ¿Sigue disponible?`);
+            document.getElementById('pet-detail-whatsapp').href = `https://wa.me/593991234567?text=${msg}`;
+
+            openModal('modal-pet-detail');
+        }
+
+        function closePetModal() {
+            closeModal('modal-pet-detail');
+        }
+
+        function openTestMatchModal() {
+            document.getElementById('test-match-form').classList.remove('hidden');
+            document.getElementById('test-result').classList.add('hidden');
+            openModal('modal-test-match');
+        }
+
+        function closeTestMatchModal() {
+            closeModal('modal-test-match');
+        }
+
+        function submitTestMatch(e) {
+            e.preventDefault();
+            const vivienda = document.getElementById('q-vivienda').value;
+            const tiempo = document.getElementById('q-tiempo').value;
+
+            let resultMsg = "";
+
+            if (vivienda === 'depa' || tiempo === 'poco') {
+                resultMsg = "Tu hogar es perfecto para un GATO tranquilo o un PERRO ADULTO de tamaño pequeño. Son independientes, no requieren largas horas de ejercicio y se adaptan a espacios acogedores.";
+            } else if (vivienda === 'casa_patio' && tiempo === 'mucho') {
+                resultMsg = "¡Tienes el perfil ideal para un PERRO JOVEN o CACHORRO activo! Tienes el espacio y el tiempo necesario para ejercitarse y compartir juegos diarios.";
+            } else {
+                resultMsg = "Te recomendamos una Mascota de energía media (Perro o Gato de 1 a 3 años). Tienen personalidad definida y se adaptan perfectamente a tu rutina familiar.";
+            }
+
+            document.getElementById('test-result-text').innerText = resultMsg;
+            document.getElementById('test-match-form').classList.add('hidden');
+            document.getElementById('test-result').classList.remove('hidden');
+        }
+
+        function submitEmergencyForm(e) {
+            e.preventDefault();
+            const especie = document.getElementById('em-especie').value;
+            const ubicacion = document.getElementById('em-ubicacion').value;
+            const temporal = document.getElementById('em-temporal').value;
+            const detalles = document.getElementById('em-detalles').value;
+
+            const text = `🚨 *REPORTE DE EMERGENCIA ANIMAL*%0A%0A• *Especie/Estado:* ${especie}%0A• *Ubicación:* ${ubicacion}%0A• *Hogar Temporal:* ${temporal}%0A• *Detalles:* ${detalles}`;
+
+            window.open(`https://wa.me/593991234567?text=${text}`, '_blank');
+            closeModal('modal-emergencia');
+        }
+
+        window.onload = function() {
+            renderPets(petsData);
+        };
+    </script>
+</body>
+</html>
